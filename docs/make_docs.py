@@ -67,12 +67,12 @@ def collect():
         "MEAN_TOK": f"{e['mean_tokens']:.0f}", "GT256": pct(e["share_gt_256"]), "GT512": pct(e["share_gt_512"]),
         "LR_ACC": pct(lr.accuracy), "LR_F1": pct(lr.f1), "LR_PARAMS": s["best_logreg_params"], "LR_TIME": f"{lr.train_time_s:.0f}",
         "NB_ACC": pct(nb.accuracy), "NB_F1": pct(nb.f1),
-        "BD_ACC": pct(bd.accuracy), "BD_F1": pct(bd.f1), "BD_TIME": f"{bd.train_time_s / 60:.1f}",
+        "BD_ACC": pct(bd.accuracy), "BD_F1": pct(bd.f1), "BD_TIME": f"{bd.train_time_s / 60:.1f}".replace(".", ","),
         "BH_ACC": pct(bh.accuracy) if bh is not None else "TODO", "BH_F1": pct(bh.f1) if bh is not None else "TODO",
-        "HPO_BEST": json.dumps(s["hpo_best"]), "HPO_BEST_F1": pct(s["hpo_best_val_f1"]), "HPO_N": str(len(hpo)),
-        "HPO_TIME": f"{s['hpo_time_s'] / 60:.1f}",
+        "HPO_BEST": "learning rate = {learning_rate:.2e}, batch = {per_device_train_batch_size}, weight decay = {weight_decay}, warmup = {warmup_ratio}".format(**s["hpo_best"]).replace(".", ","), "HPO_BEST_F1": pct(s["hpo_best_val_f1"]), "HPO_N": str(len(hpo)),
+        "HPO_TIME": f"{s['hpo_time_s'] / 60:.1f}".replace(".", ","),
         "ABL_ACC": pct(abl.accuracy) if abl is not None else "TODO", "ABL_F1": pct(abl.f1) if abl is not None else "TODO",
-        "ABL_TIME": f"{abl.train_time_s / 60:.1f}" if abl is not None else "TODO",
+        "ABL_TIME": f"{abl.train_time_s / 60:.1f}".replace(".", ",") if abl is not None else "TODO",
         "BEST_F1": pct(best.f1), "BEST_ACC": pct(best.accuracy), "GAIN": f"{(best.accuracy - lr.accuracy) * 100:.2f}".replace(".", ","),
         "LC_SMALL_N": str(int(lc.train_n.min())), "LC_SMALL_LR": pct(lc_small.get("TF-IDF + LogReg", float("nan"))),
         "LC_SMALL_BERT": pct(lc_small.get("DistilBERT", float("nan"))),
@@ -130,6 +130,7 @@ def to_pptx(v, path):
     def slide(title, bullets=(), image=None):
         s = prs.slides.add_slide(prs.slide_layouts[5])
         s.shapes.title.text = title
+        s.shapes.title.left, s.shapes.title.top, s.shapes.title.width, s.shapes.title.height = PI(0.6), PI(0.4), PI(12.1), PI(1.0)
         s.shapes.title.text_frame.paragraphs[0].font.size = PP(32)
         if bullets:
             w = PI(6.2) if image else PI(12)
@@ -139,10 +140,15 @@ def to_pptx(v, path):
                 p = tf.paragraphs[0] if j == 0 else tf.add_paragraph()
                 p.text, p.font.size = "• " + b, PP(20)
         if image and (FIG / image).exists():
-            s.shapes.add_picture(str(FIG / image), PI(7) if bullets else PI(2.5), PI(1.6), height=PI(5.4))
+            left, max_w = (PI(7), PI(5.9)) if bullets else (PI(1), PI(11.3))
+            pic = s.shapes.add_picture(str(FIG / image), left, PI(1.6), height=PI(5.4))
+            if pic.width > max_w:  # wide figures: fit the width instead, keep aspect ratio
+                pic.height, pic.width = int(pic.height * max_w / pic.width), max_w
 
     s = prs.slides.add_slide(prs.slide_layouts[0])
     s.shapes.title.text = "Véleményelemzés az IMDB adathalmazon"
+    for ph, top in ((s.shapes.title, 2.0), (s.placeholders[1], 3.8)):  # 4:3 layout placeholders -> 16:9 width
+        ph.left, ph.top, ph.width, ph.height = PI(0.9), PI(top), PI(11.5), PI(1.6)
     s.placeholders[1].text = "TF-IDF baseline vs. finomhangolt DistilBERT\nMély gépi tanulás – projekt"
     slide("Probléma és cél", ["Filmkritikák pozitív/negatív osztályozása (angol)",
                               "Kérdés: mikor éri meg az előtanított mély modell a hagyományos módszerrel szemben?",

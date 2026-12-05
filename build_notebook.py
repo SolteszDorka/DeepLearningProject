@@ -227,7 +227,7 @@ print(trials.to_string(index=False)); print("Legjobb:", study.best_params, "val 
 
 fig, ax = plt.subplots(figsize=(6, 4))
 sc = ax.scatter(trials["params_learning_rate"], trials["val_f1"], c=trials["params_per_device_train_batch_size"], cmap="viridis", s=60)
-ax.set(xscale="log", xlabel="learning rate", ylabel="val F1", title="Optuna próbák"); fig.colorbar(sc, label="batch size")
+ax.set(xlabel="learning rate", ylabel="val F1", title="Optuna próbák"); ax.ticklabel_format(axis="x", style="sci", scilimits=(0, 0)); fig.colorbar(sc, label="batch size")
 fig.tight_layout(); fig.savefig(f"{FIG}/hpo_trials.png", dpi=150); plt.show()"""),
 
 code("""# A legjobb beállítással újratanítás a teljes train halmazon (az alapfutással azonos epochszámmal), mérés a test halmazon

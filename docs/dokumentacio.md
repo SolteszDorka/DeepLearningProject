@@ -84,7 +84,7 @@ A pipeline lépései: adatbetöltés → tisztítás → rétegzett felosztás �
 - weight decay: {0; 0,01; 0,1}
 - warmup arány: {0; 0,1}
 
-A keresés teljes ideje 7.2 perc volt. A próbák eredménye:
+A keresés teljes ideje 7,2 perc volt. A próbák eredménye:
 
 | # | val F1 | learning rate | batch | weight decay | warmup | idő (s) |
 |---|---|---|---|---|---|---|
@@ -95,11 +95,11 @@ A keresés teljes ideje 7.2 perc volt. A próbák eredménye:
 | 4 | 82,46% | 1.11e-05 | 32 | 0.0 | 0.0 | 61.4 |
 | 5 | 86,33% | 1.22e-05 | 16 | 0.0 | 0.1 | 55.1 |
 
-A legjobb beállítás {"learning_rate": 2.083431561152948e-05, "per_device_train_batch_size": 16, "weight_decay": 0.01, "warmup_ratio": 0.0}, 87,46% validációs F1-gyel. Ezzel a teljes train halmazon újratanítottuk a modellt (2 epoch). Test-eredménye 91,44% accuracy és 91,39% F1, szemben az alapbeállítás 91,44% / 91,41% értékével. A HPO tehát érdemben nem javított. A talált optimum (lr ≈ 2,1e-5, batch 16, weight decay 0,01) gyakorlatilag megegyezik a Hugging Face ajánlott alapbeállításával (lr = 2e-5). A próbák alapján a tanulási ráta a legfontosabb paraméter: a legkisebb ráta (1,1e-5, batch 32) adta a leggyengébb eredményt (0,825 val F1), mert 1 epoch alatt túl kevés frissítést kapott a modell.
+A legjobb beállítás learning rate = 2,08e-05, batch = 16, weight decay = 0,01, warmup = 0,0, 87,46% validációs F1-gyel. Ezzel a teljes train halmazon újratanítottuk a modellt (2 epoch). Test-eredménye 91,44% accuracy és 91,39% F1, szemben az alapbeállítás 91,44% / 91,41% értékével. A HPO tehát érdemben nem javított. A talált optimum (lr ≈ 2,1e-5, batch 16, weight decay 0,01) gyakorlatilag megegyezik a Hugging Face ajánlott alapbeállításával (lr = 2e-5). A próbák alapján a tanulási ráta a legfontosabb paraméter: a legkisebb ráta (1,1e-5, batch 32) adta a leggyengébb eredményt (0,825 val F1), mert 1 epoch alatt túl kevés frissítést kapott a modell.
 
 ![2. ábra: Optuna próbák – validációs F1 a tanulási ráta függvényében](../results/figures/hpo_trials.png)
 
-**max_length abláció.** A bemeneti hossz a pontosság és a futásidő közötti fő kompromisszum. `max_length=128` mellett (1 epoch) a test accuracy 87,34%, F1 87,66%, a tanítási idő 2.1 perc. A 256-os referencia az alapfutás: 91,44%, 5.2 perc. Megjegyzés: a 128-as futás 1, az alapfutás 2 epochig tanult, így a különbség egy része az epochszámból is adódhat. A fele hossz kb. 2,5-szer gyorsabb tanítást adott, kb. 4 százalékpont pontosságvesztéssel. Az 512-es változatot a futásidő-keret miatt nem futtattuk; ez továbbfejlesztési lehetőség.
+**max_length abláció.** A bemeneti hossz a pontosság és a futásidő közötti fő kompromisszum. `max_length=128` mellett (1 epoch) a test accuracy 87,34%, F1 87,66%, a tanítási idő 2,1 perc. A 256-os referencia az alapfutás: 91,44%, 5,2 perc. Megjegyzés: a 128-as futás 1, az alapfutás 2 epochig tanult, így a különbség egy része az epochszámból is adódhat. A fele hossz kb. 2,5-szer gyorsabb tanítást adott, kb. 4 százalékpont pontosságvesztéssel. Az 512-es változatot a futásidő-keret miatt nem futtattuk; ez továbbfejlesztési lehetőség.
 
 ## 7. Eredmények
 
@@ -113,7 +113,7 @@ A végső kiértékelés a 25 000 kritikás test halmazon történt (Tesla T4).
 | DistilBERT | HPO után (lásd 6. fejezet) | 91,44% | 91,39% | 377.2 | 67.0 M |
 | DistilBERT | abláció max_len=128, 1 epoch | 87,34% | 87,66% | 123.5 | 67.0 M |
 
-A legjobb modell a finomhangolt DistilBERT, 91,44% accuracy-vel és 91,41% F1-gyel. Ez 1,02 százalékpontos javulás a legjobb hagyományos modellhez (TF-IDF + logisztikus regresszió, 90,42%) képest. A hagyományos modell ugyanakkor 216 másodperc alatt, CPU-n tanult a rácskereséssel együtt, míg a DistilBERT 5.2 percig tanult GPU-n.
+A legjobb modell a finomhangolt DistilBERT, 91,44% accuracy-vel és 91,41% F1-gyel. Ez 1,02 százalékpontos javulás a legjobb hagyományos modellhez (TF-IDF + logisztikus regresszió, 90,42%) képest. A hagyományos modell ugyanakkor 216 másodperc alatt, CPU-n tanult a rácskereséssel együtt, míg a DistilBERT 5,2 percig tanult GPU-n.
 
 ![3. ábra: A DistilBERT train és validációs loss-görbéje](../results/figures/loss_curve.png)
 
@@ -176,7 +176,7 @@ A `results/errors_sample.csv` 20 véletlenszerűen kiválasztott hibás DistilBE
 | 2026-12-04 | DistilBERT finomhangolás, max_length=256 | Előtanított Transformer, T4-en futtatható | 91,44% accuracy |
 | 2026-12-04 | Korai leállítás val F1 alapján | Túltanulás elkerülése | legjobb epoch automatikusan |
 | 2026-12-04 | Optuna HPO (6 próba) | Tanulási ráta, batch, regularizáció hangolása | 91,44% accuracy |
-| 2026-12-04 | max_length 128 abláció | Futásidő–pontosság kompromisszum | 87,34% accuracy, 2.1 perc |
+| 2026-12-04 | max_length 128 abláció | Futásidő–pontosság kompromisszum | 87,34% accuracy, 2,1 perc |
 | 2026-12-04 | Tanulási görbe (1%, 10%, 100%) | Adatigény vizsgálata | lásd 6. ábra |
 
 **Legjobb gyakorlatok:**
