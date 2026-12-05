@@ -1,0 +1,11 @@
+torch
+transformers==5.26.0
+datasets==5.2.0
+accelerate>=1.0
+scikit-learn>=1.4
+optuna>=3.6
+pandas
+matplotlib
+seaborn
+python-docx
+python-pptx

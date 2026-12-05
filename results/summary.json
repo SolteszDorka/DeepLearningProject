@@ -1,0 +1,29 @@
+{
+ "eda": {
+  "train_pos_ratio": 0.5,
+  "test_pos_ratio": 0.5,
+  "median_tokens": 222.0,
+  "mean_tokens": 298.31946666666664,
+  "share_gt_256": 0.4126222222222222,
+  "share_gt_512": 0.134
+ },
+ "best_logreg_params": "{'clf__C': 10, 'tfidf__ngram_range': (1, 2)}",
+ "hpo_best": {
+  "learning_rate": 2.083431561152948e-05,
+  "per_device_train_batch_size": 16,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.0
+ },
+ "hpo_best_val_f1": 0.8746298124383021,
+ "hpo_time_s": 432.96872448921204,
+ "n_disagree": 2611,
+ "smoke": false,
+ "gpu": "Tesla T4",
+ "versions": {
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.0",
+  "datasets": "4.8.5",
+  "sklearn": "1.6.1",
+  "optuna": "5.1.0"
+ }
+}

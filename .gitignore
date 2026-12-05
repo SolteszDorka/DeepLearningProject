@@ -1,0 +1,7 @@
+results/best_model/
+ckpt/
+results.zip
+__pycache__/
+*.safetensors
+*.bin
+.ipynb_checkpoints/
